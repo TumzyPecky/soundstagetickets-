@@ -73,6 +73,8 @@ function serveStatic(req, res, pathname) {
     filePath = path.join(PUBLIC_DIR, "checkout.html");
   } else if (pathname.startsWith("/payment-status")) {
     filePath = path.join(PUBLIC_DIR, "payment-status.html");
+  } else if (pathname.startsWith("/free-ticket")) {
+    filePath = path.join(PUBLIC_DIR, "free-ticket.html");
   } else if (pathname.startsWith("/ticket/")) {
     filePath = path.join(PUBLIC_DIR, "ticket.html");
   } else {
