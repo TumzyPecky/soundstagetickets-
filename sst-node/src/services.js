@@ -12,6 +12,182 @@ function generateTicketNumber() {
   return `TKT-${randomToken(6).toUpperCase()}`;
 }
 
+// ---- Free-ticket claim (HIP-HOP RAVE) ----
+const FREE_TICKET_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GMAIL_PATTERN = /^[^\s@]+@gmail\.com$/i;
+const ONE_FREE_TICKET_PER_EMAIL = true;
+
+/**
+ * Instantly issues a free ticket. No payment, no receipt, no admin
+ * approval: creates a PAID order, issues the ticket, emails it, all in
+ * one call (email send is async and fire-and-forget). Gmail-only, one
+ * claim per email address.
+ */
+function claimFreeTicket({ fullName, email }) {
+  if (typeof fullName !== "string" || fullName.trim().length < 2 || fullName.length > MAX_NAME_LENGTH) {
+    throw httpError(400, "Please enter a valid name");
+  }
+  if (typeof email !== "string" || !FREE_TICKET_EMAIL_PATTERN.test(email) || email.length > MAX_NAME_LENGTH) {
+    throw httpError(400, "Please enter a valid email address");
+  }
+  if (!GMAIL_PATTERN.test(email.trim())) {
+    throw httpError(400, "Please use a Gmail address (@gmail.com)");
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (ONE_FREE_TICKET_PER_EMAIL) {
+    const existing = db.findOne("customers", (c) => c.email.toLowerCase() === normalizedEmail);
+    if (existing) {
+      const already = db.findOne("orders", (o) => o.customerId === existing.id && o.isFreeTicket);
+      if (already) {
+        throw httpError(409, "This Gmail has already claimed a free ticket. Check your inbox.");
+      }
+    }
+  }
+
+  const event = db.findOne("events", (e) => e.status === "PUBLISHED");
+  if (!event) throw httpError(404, "No published event");
+
+  const ticketType = db.findOne(
+    "ticketTypes",
+    (t) => t.eventId === event.id && t.price === 0 && t.status !== "DISABLED"
+  );
+  if (!ticketType) throw httpError(404, "No free ticket type configured for this event");
+
+  const remaining = ticketType.quantity - ticketType.soldQuantity;
+  if (remaining < 1) throw httpError(400, "Sorry — all free tickets have been claimed.");
+
+  let customerRow = db.findOne("customers", (c) => c.email.toLowerCase() === normalizedEmail);
+  if (!customerRow) {
+    customerRow = db.insert("customers", {
+      fullName: fullName.trim(),
+      email: normalizedEmail,
+      phone: null,
+    });
+  }
+
+  const order = db.insert("orders", {
+    orderNumber: generateOrderNumber(),
+    eventId: event.id,
+    customerId: customerRow.id,
+    distributorId: null,
+    deliveryMethod: "EMAIL",
+    whatsappNumber: null,
+    total: 0,
+    status: "PAID",
+    isFreeTicket: true,
+    reviewedAt: new Date().toISOString(),
+  });
+
+  db.insert("orderItems", {
+    orderId: order.id,
+    ticketTypeId: ticketType.id,
+    quantity: 1,
+    unitPrice: 0,
+    total: 0,
+  });
+
+  db.update("ticketTypes", ticketType.id, {
+    soldQuantity: ticketType.soldQuantity + 1,
+    status: ticketType.soldQuantity + 1 >= ticketType.quantity ? "SOLD_OUT" : ticketType.status,
+  });
+
+  const ticket = db.insert("tickets", {
+    orderId: order.id,
+    ticketTypeId: ticketType.id,
+    ticketNumber: generateTicketNumber(),
+    status: "VALID",
+  });
+
+  sendFreeTicketEmail({ order, customer: customerRow, event, ticket }).catch((err) => {
+    const reason = describeError(err);
+    console.error(`Failed to email free ticket for order ${order.orderNumber}: ${reason}`);
+    db.insert("notifications", {
+      orderId: order.id,
+      type: "FREE_TICKET",
+      channel: "EMAIL",
+      status: "FAILED",
+      error: reason,
+    });
+  });
+
+  db.insert("notifications", {
+    orderId: order.id,
+    type: "FREE_TICKET",
+    channel: "EMAIL",
+    status: "SENT",
+  });
+
+  return {
+    orderNumber: order.orderNumber,
+    ticketNumber: ticket.ticketNumber,
+    email: normalizedEmail,
+  };
+}
+
+async function sendFreeTicketEmail({ order, customer, event, ticket }) {
+  await sendMail({
+    to: customer.email,
+    subject: `Your free ticket for ${event.name}`,
+    html: buildFreeTicketEmailHtml({ order, customer, event, ticket }),
+  });
+}
+
+function buildFreeTicketEmailHtml({ order, customer, event, ticket }) {
+  const firstName = customer.fullName.split(" ")[0];
+  const dateStr = event.date
+    ? new Date(event.date).toLocaleDateString("en-US", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric",
+      })
+    : "";
+  const venueStr = [event.venue, event.address].filter(Boolean).join(" — ");
+
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><title>Your Free Ticket — ${escapeHtmlEmail(event.name)}</title></head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#0d111c;border-radius:16px;overflow:hidden;">
+        <tr>
+          <td style="background-color:#07090f;background-image:linear-gradient(120deg,#050a1a 0%,#0b1530 40%,#1a3a8f 100%);padding:28px 28px 24px;text-align:center;">
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:600;color:#7dd3ff;letter-spacing:0.08em;text-transform:uppercase;">Talents Exclusive Show Presents</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.01em;margin-top:4px;">${escapeHtmlEmail(event.name)}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#4f8bff;padding:14px 28px;text-align:center;">
+            <span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#0a0e1a;">✓ You're In — Free Ticket Confirmed</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px;">
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#ffffff;margin:0 0 6px;">Hi ${escapeHtmlEmail(firstName)},</p>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#a8b2c9;margin:0 0 24px;line-height:1.5;">Your free ticket to HIP-HOP RAVE is confirmed. Show this email (or your ticket number) at the door.</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#131928;border:1px solid #26314f;border-radius:12px;margin-bottom:20px;">
+              <tr><td style="padding:18px 20px;">
+                <p style="font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#7dd3ff;letter-spacing:0.06em;text-transform:uppercase;margin:0 0 4px;">Ticket Number</p>
+                <p style="font-family:'Courier New',monospace;font-size:18px;color:#ffffff;margin:0 0 16px;">${escapeHtmlEmail(ticket.ticketNumber)}</p>
+                <p style="font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;color:#ffffff;margin:0 0 10px;">${escapeHtmlEmail(event.name)}</p>
+                ${dateStr ? `<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#e7ecfb;margin:0 0 4px;">📅 ${escapeHtmlEmail(dateStr)}${event.time ? " · " + escapeHtmlEmail(event.time) : ""}</p>` : ""}
+                ${venueStr ? `<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#e7ecfb;margin:0;">📍 ${escapeHtmlEmail(venueStr)}</p>` : ""}
+              </td></tr>
+            </table>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#a8b2c9;line-height:1.6;margin:0;">See you at the show. Doors open early.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:18px 28px;border-top:1px solid #26314f;text-align:center;">
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#5c6787;margin:0;">Automated confirmation from Talents Exclusive Show.</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 120;
 const MAX_PHONE_LENGTH = 30;
@@ -495,5 +671,6 @@ module.exports = {
   resendTicketEmail,
   getOrderStatus,
   getTicketByNumber,
+  claimFreeTicket,
   httpError,
 };
