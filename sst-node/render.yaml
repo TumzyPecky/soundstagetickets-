@@ -8,31 +8,37 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: soundstage
       - key: ADMIN_USERNAME
         sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: DATA_DIR
-        value: /var/data
       - key: BANK_NAME
         sync: false
       - key: BANK_ACCOUNT_NAME
         sync: false
       - key: BANK_ACCOUNT_NUMBER
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false
       - key: GMAIL_USER
         sync: false
       - key: GMAIL_APP_PASSWORD
         sync: false
       - key: MAIL_FROM_NAME
-        value: Soundstage Live Concert
+        value: HIP-HOP RAVE
       - key: PUBLIC_APP_URL
         sync: false
       - key: ADMIN_ORIGIN
         sync: false
-    disk:
-      name: sst-data
-      mountPath: /var/data
-      sizeGB: 1
+      - key: REAL_SITE_URL
+        sync: false
