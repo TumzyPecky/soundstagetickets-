@@ -9,13 +9,13 @@ async function seed() {
 
   if (db.all("events").length === 0) {
     const event = db.insert("events", {
-      name: "Soundstage Live Concert",
+      name: "HIP-HOP RAVE",
       description:
-        "One Stage. Premium Music.\nExclusive studio-live performances, brought to the stage.\nGet your ticket. Experience it live..",
-      date: "2026-10-24",
-      time: "7:00 PM Prompt",
-      venue: "Hybrid Heights",
-      address: "Opposite UI International Conference Centre, UI Road, Ibadan",
+        "The celebration of Hip-Hop, Fashion, Rap, Freestyle, and Lifestyle.\n\nTalents Exclusive Show presents HIP-HOP RAVE — one night of pure hip-hop culture.",
+      date: "2026-12-27",
+      time: "8:00 PM",
+      venue: "Cascade Lounge, Ace Mall Oluyole",
+      address: "Aladdin Avenue, Ibadan",
       city: "Ibadan",
       state: "Oyo State",
       bannerUrl: "/assets/logo.jpg",
@@ -23,8 +23,12 @@ async function seed() {
     });
 
     const ticketTypes = [
-      { name: "Flat", description: "General access", price: nairaToKobo(2000), quantity: 240 },
-      { name: "VIP", description: "Reserved seating, dedicated bar, and priority entry", price: nairaToKobo(50000), quantity: 10 },
+      {
+        name: "Free Entry",
+        description: "Free admission — one ticket per person",
+        price: 0,
+        quantity: 300,
+      },
     ];
 
     for (const tt of ticketTypes) {
@@ -36,7 +40,7 @@ async function seed() {
       });
     }
 
-    console.log(`Seeded event "${event.name}" with ${ticketTypes.length} ticket types.`);
+    console.log(`Seeded event "${event.name}" with ${ticketTypes.length} ticket type(s).`);
   }
 
   if (db.all("admins").length === 0) {
