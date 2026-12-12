@@ -65,6 +65,19 @@ async function handlePublicApi(req, url, res) {
     });
   }
 
+  // POST /api/public/free-ticket - instant free ticket (HIP-HOP RAVE).
+  // Gmail-only, one per email, no payment, no admin approval. Creates a
+  // PAID order + ticket and emails it immediately.
+  if (pathname === "/api/public/free-ticket" && req.method === "POST") {
+    try {
+      const body = await readJsonBody(req);
+      const result = services.claimFreeTicket(body);
+      return sendJson(res, 201, result);
+    } catch (err) {
+      return sendJson(res, err.status || 500, { error: err.message });
+    }
+  }
+
   // POST /api/orders - create a pending order
   if (pathname === "/api/orders" && req.method === "POST") {
     try {
