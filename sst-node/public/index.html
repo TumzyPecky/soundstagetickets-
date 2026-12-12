@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Soundstage Tickets</title>
+<title>HIP-HOP RAVE | Tickets</title>
 <link rel="stylesheet" href="/assets/styles.css" />
 <style>
   .hero {
@@ -176,7 +176,7 @@
     <section class="hero">
       <div class="hero-content">
         <div class="hero-logo glass">
-          <img src="/assets/logo.jpg" alt="Soundstage Live Concert" />
+          <img src="/assets/logo.jpg" alt="HIP-HOP RAVE — Talents Exclusive Show" />
         </div>
         <h1 id="event-name"></h1>
         <div id="event-state-badge" class="hero-state-badge" style="display:none;"></div>
@@ -234,7 +234,7 @@
   }
 
   function render(event, ticketTypes) {
-    document.title = event.name + " | Soundstage Tickets";
+    document.title = event.name + " | Tickets";
     document.getElementById("event-name").textContent = event.name;
     document.getElementById("event-description").textContent = event.description;
 
@@ -275,9 +275,9 @@
         ${t.description ? `<div class="desc">${escapeHtml(t.description)}</div>` : ""}
         <div class="price">${formatNaira(t.price)}</div>
         <div class="remaining">${soldOut ? "Sold out" : t.remaining + " remaining"}</div>
-        <a href="${soldOut ? "#" : `/checkout?ticketTypeId=${t.id}&eventId=${event.id}`}"
+        <a href="${soldOut ? "#" : `/free-ticket`}"
            class="btn btn-primary btn-block" style="margin-top:14px;${soldOut ? "opacity:0.4;pointer-events:none;" : ""}">
-          ${soldOut ? "Sold Out" : "Select"}
+          ${soldOut ? "Sold Out" : "Claim Free Ticket"}
         </a>`;
       grid.appendChild(card);
     });
