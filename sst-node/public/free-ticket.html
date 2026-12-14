@@ -6,21 +6,45 @@
 <title>Claim Free Ticket — HIP-HOP RAVE</title>
 <link rel="stylesheet" href="/assets/styles.css" />
 <style>
-  .free-wrap { max-width: 480px; margin: 0 auto; padding: 40px 24px; }
+  .free-wrap { max-width: 480px; margin: 0 auto; padding: 32px 24px 56px; }
+  .free-banner {
+    border-radius: 16px;
+    padding: 6px;
+    margin-bottom: 20px;
+    box-shadow: 0 14px 40px -10px rgba(245, 176, 0, 0.35);
+  }
+  .free-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
   .field { display: block; margin-bottom: 16px; }
-  .field-label { display: block; font-size: 12px; color: rgba(232,238,252,0.6); margin-bottom: 6px; }
-  .glass-input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: white; font-size: 15px; }
+  .field-label { display: block; font-size: 12px; color: rgba(245, 235, 214, 0.65); margin-bottom: 6px; }
+  .glass-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 176, 0, 0.18);
+    background: rgba(255, 255, 255, 0.04);
+    color: white;
+    font-size: 15px;
+  }
   .glass-input:focus { outline: none; border-color: var(--blue); }
 </style>
 </head>
 <body>
   <main class="free-wrap">
-    <p style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ice);">Talents Exclusive Show Presents</p>
-    <h1 style="color:white;font-size:24px;font-weight:800;margin-top:4px;">HIP-HOP RAVE</h1>
-    <p class="text-muted" style="font-size:14px;margin-top:6px;">27 December 2026 · 8PM · Cascade Lounge, Ibadan</p>
-    <p class="text-muted" style="font-size:14px;margin-top:16px;">Enter your name and Gmail — we'll email your free ticket instantly.</p>
+    <div class="free-banner glass">
+      <img src="/assets/banner.jpg" alt="HIP-HOP RAVE — 27th December 2026" />
+    </div>
 
-    <form id="free-form" class="glass-raised" style="border-radius:16px;padding:24px;margin-top:24px;">
+    <p style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ice);">Talents Exclusive Show Presents</p>
+    <h1 style="color:#ffd966;font-size:26px;font-weight:800;margin-top:4px;text-shadow:0 2px 16px rgba(245,176,0,0.3);">HIP-HOP RAVE</h1>
+    <p class="text-muted" style="font-size:14px;margin-top:6px;">27 December 2026 · 7PM · Cascade Lounge, Ibadan</p>
+    <p class="text-muted" style="font-size:14px;margin-top:12px;">Enter your name and Gmail — we'll email your free ticket instantly.</p>
+
+    <form id="free-form" class="glass-raised" style="border-radius:16px;padding:24px;margin-top:20px;">
       <label class="field">
         <span class="field-label">Full Name</span>
         <input required id="fullName" class="glass-input" autocomplete="name" />
@@ -36,11 +60,15 @@
       <button type="submit" id="submit-btn" class="btn btn-primary btn-block">Claim Free Ticket</button>
     </form>
 
-    <div id="success" class="hidden glass-raised" style="border-radius:16px;padding:24px;margin-top:24px;text-align:center;">
-      <h2 style="color:white;font-size:18px;font-weight:700;">Ticket Sent ✓</h2>
-      <p class="text-muted" style="font-size:14px;margin-top:8px;">Check <span id="success-email" style="color:var(--ice);"></span> for your free ticket.</p>
-      <p style="font-size:12px;color:rgba(232,238,252,0.4);margin-top:12px;">Ticket #<span id="success-ticket"></span></p>
+    <div id="success" class="hidden glass-raised" style="border-radius:16px;padding:24px;margin-top:20px;text-align:center;">
+      <h2 style="color:#ffd966;font-size:18px;font-weight:700;">Ticket Sent ✓</h2>
+      <p class="text-muted" style="font-size:14px;margin-top:8px;">Check <span id="success-email" style="color:var(--ice);font-weight:600;"></span> for your free ticket.</p>
+      <p style="font-size:12px;color:rgba(245,235,214,0.45);margin-top:12px;">Ticket #<span id="success-ticket" style="color:var(--ice);"></span></p>
     </div>
+
+    <p style="text-align:center;margin-top:24px;">
+      <a href="/" class="text-muted" style="font-size:13px;">← Back to event page</a>
+    </p>
   </main>
 
 <script src="/assets/api.js"></script>
