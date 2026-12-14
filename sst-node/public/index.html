@@ -11,9 +11,9 @@
     overflow: hidden;
     color: white;
     text-align: center;
-    padding: 88px 24px 80px;
-    background-color: #0b1530;
-    background-image: linear-gradient(120deg, #050a1a 0%, #0b1530 30%, #1a3a8f 60%, #050a1a 100%);
+    padding: 48px 24px 72px;
+    background-color: #120e08;
+    background-image: linear-gradient(120deg, #0f0b05 0%, #1c1408 35%, #4a2c00 70%, #0f0b05 100%);
   }
   .hero::before {
     content: "";
@@ -22,7 +22,7 @@
     left: -10%;
     width: 55%;
     height: 160%;
-    background: linear-gradient(100deg, transparent 40%, rgba(168, 85, 247, 0.16) 48%, rgba(125, 211, 255, 0.1) 52%, transparent 62%);
+    background: linear-gradient(100deg, transparent 40%, rgba(245, 176, 0, 0.22) 48%, rgba(255, 217, 102, 0.14) 52%, transparent 62%);
     transform: translateX(-120%) rotate(8deg);
     animation: stage-sweep 2.4s var(--ease-out) 0.2s 1 forwards;
     pointer-events: none;
@@ -31,14 +31,26 @@
     to { transform: translateX(160%) rotate(8deg); }
   }
   .hero-content { position: relative; max-width: 720px; margin: 0 auto; }
-  .hero-logo {
-    width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 20px; padding: 8px;
+  .hero-banner {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto 20px;
+    border-radius: 18px;
+    padding: 6px;
     animation: hero-rise 0.7s var(--ease-out) both;
+    box-shadow: 0 14px 44px -10px rgba(245, 176, 0, 0.35);
   }
-  .hero-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
+  .hero-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
   .hero h1 {
     font-size: 42px; font-weight: 800; letter-spacing: -0.03em; margin: 8px 0; line-height: 1.05;
     animation: hero-rise 0.7s var(--ease-out) 0.08s both;
+    color: #ffd966;
+    text-shadow: 0 2px 20px rgba(245, 176, 0, 0.35);
   }
   .hero-state-badge {
     display: inline-flex;
@@ -47,10 +59,10 @@
     margin-top: 12px;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(59,109,255,0.18);
-    border: 1px solid rgba(125,211,255,0.35);
+    background: rgba(245, 176, 0, 0.16);
+    border: 1px solid rgba(245, 176, 0, 0.45);
     font-size: 13px;
-    color: #7dd3ff;
+    color: #ffd966;
     font-weight: 600;
     animation: hero-rise 0.7s var(--ease-out) 0.12s both;
   }
@@ -78,7 +90,7 @@
   .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
   @media (min-width: 640px) { .info-grid { grid-template-columns: repeat(5, 1fr); } }
   .info-block { border-radius: 12px; padding: 12px; }
-  .info-block .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(125,211,255,0.8); }
+  .info-block .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(245, 176, 0, 0.85); }
   .info-block .value { margin-top: 4px; font-weight: 500; color: white; }
 
   .ticket-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
@@ -97,47 +109,19 @@
     left: 50%;
     width: 140%;
     height: 100%;
-    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(125, 211, 255, 0.14), transparent 70%);
+    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(245, 176, 0, 0.16), transparent 70%);
     transform: translateX(-50%);
-    pointer-events: none;
-  }
-  .ticket-card.vip {
-    border-color: rgba(212, 175, 55, 0.35);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 4px 28px -6px rgba(212, 175, 55, 0.22),
-      0 0 0 1px rgba(212, 175, 55, 0.12);
-  }
-  .ticket-card.vip::before {
-    top: -70%;
-    height: 130%;
-    background: radial-gradient(ellipse 60% 65% at 50% 0%, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.06) 55%, transparent 75%);
-  }
-  .ticket-card.vip::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(155deg, rgba(212, 175, 55, 0.5), transparent 40%, transparent 60%, rgba(212, 175, 55, 0.25));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
     pointer-events: none;
   }
   .ticket-card:hover {
     transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 20px 44px -16px rgba(0, 0, 0, 0.6);
-  }
-  .ticket-card.vip:hover {
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 20px 44px -16px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(212, 175, 55, 0.2);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 20px 44px -16px rgba(0, 0, 0, 0.65);
   }
   .ticket-card .title-row { display: flex; align-items: center; gap: 8px; position: relative; }
   .ticket-card h3 { font-size: 17px; font-weight: 700; color: white; }
-  .ticket-card.vip h3 { color: #f3e3ae; }
-  .ticket-card .desc { font-size: 13px; color: rgba(232,238,252,0.55); margin-top: 4px; position: relative; }
-  .ticket-card .price { font-size: 25px; font-weight: 800; color: var(--ice); margin-top: 14px; position: relative; }
-  .ticket-card.vip .price { color: var(--gold); text-shadow: 0 0 18px rgba(212, 175, 55, 0.35); }
-  .ticket-card .remaining { font-size: 12px; color: rgba(232,238,252,0.4); margin-top: 2px; position: relative; }
+  .ticket-card .desc { font-size: 13px; color: rgba(245, 235, 214, 0.55); margin-top: 4px; position: relative; }
+  .ticket-card .price { font-size: 26px; font-weight: 800; color: var(--ice); margin-top: 14px; position: relative; text-shadow: 0 0 18px rgba(245, 176, 0, 0.3); }
+  .ticket-card .remaining { font-size: 12px; color: rgba(245, 235, 214, 0.45); margin-top: 2px; position: relative; }
 
   .glass, .glass-raised {
     background-image: linear-gradient(
@@ -149,7 +133,7 @@
     background-repeat: no-repeat;
   }
 
-  #loading, #error-state { text-align: center; padding: 60px 24px; color: rgba(232,238,252,0.5); }
+  #loading, #error-state { text-align: center; padding: 60px 24px; color: rgba(245, 235, 214, 0.55); }
 </style>
 </head>
 <body>
@@ -157,14 +141,14 @@
   <div id="loading">
     <div class="sst-loading">
       <svg class="sst-loading-figure" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path class="sst-wave sst-wave-1" d="M38 20c2 2.5 2 5.5 0 8" stroke="#7dd3ff" stroke-width="2" stroke-linecap="round"/>
-        <path class="sst-wave sst-wave-2" d="M41 17c3.5 4 3.5 9.5 0 14" stroke="#7dd3ff" stroke-width="2" stroke-linecap="round"/>
-        <path class="sst-wave sst-wave-3" d="M44 14c5 5.5 5 13 0 19" stroke="#7dd3ff" stroke-width="2" stroke-linecap="round"/>
+        <path class="sst-wave sst-wave-1" d="M38 20c2 2.5 2 5.5 0 8" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>
+        <path class="sst-wave sst-wave-2" d="M41 17c3.5 4 3.5 9.5 0 14" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>
+        <path class="sst-wave sst-wave-3" d="M44 14c5 5.5 5 13 0 19" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>
         <g class="sst-head">
-          <circle cx="22" cy="16" r="6" fill="#3b6dff"/>
-          <path d="M22 22c-6 0-10 4.5-10 10v6h20v-6c0-5.5-4-10-10-10Z" fill="#3b6dff"/>
-          <rect x="30" y="21" width="3" height="10" rx="1.5" fill="#e8eefc"/>
-          <circle cx="31.5" cy="19" r="3" fill="#e8eefc"/>
+          <circle cx="22" cy="16" r="6" fill="#f5b000"/>
+          <path d="M22 22c-6 0-10 4.5-10 10v6h20v-6c0-5.5-4-10-10-10Z" fill="#f5b000"/>
+          <rect x="30" y="21" width="3" height="10" rx="1.5" fill="#120e08"/>
+          <circle cx="31.5" cy="19" r="3" fill="#120e08"/>
         </g>
       </svg>
       <div class="sst-loading-text">Loading concert details…</div>
@@ -175,8 +159,8 @@
   <main id="content" class="hidden">
     <section class="hero">
       <div class="hero-content">
-        <div class="hero-logo glass">
-          <img src="/assets/logo.jpg" alt="HIP-HOP RAVE — Talents Exclusive Show" />
+        <div class="hero-banner glass">
+          <img src="/assets/banner.jpg" alt="HIP-HOP RAVE — 27th December 2026" />
         </div>
         <h1 id="event-name"></h1>
         <div id="event-state-badge" class="hero-state-badge" style="display:none;"></div>
@@ -191,7 +175,7 @@
         <div class="countdown" id="countdown"></div>
 
         <div style="margin-top:28px;">
-          <a href="#tickets" class="btn btn-primary" style="padding:16px 40px;font-size:15px;">Get Your Ticket</a>
+          <a href="#tickets" class="btn btn-primary" style="padding:16px 40px;font-size:15px;">Claim Free Ticket</a>
         </div>
       </div>
     </section>
@@ -244,7 +228,6 @@
     document.getElementById("event-time").textContent = event.time;
     document.getElementById("event-venue-inline").innerHTML = Icon("map-pin", { size: 15 }) + " " + event.venue;
 
-    // State badge - shows clearly which state's concert this is
     const stateLabel = [event.city, event.state].filter(Boolean).join(", ");
     const stateBadge = document.getElementById("event-state-badge");
     if (stateLabel) {
@@ -264,16 +247,15 @@
     grid.innerHTML = "";
     ticketTypes.forEach((t) => {
       const soldOut = t.status === "SOLD_OUT" || t.remaining === 0;
-      const isPremium = /vip/i.test(t.name);
       const card = document.createElement("div");
-      card.className = "ticket-card glass" + (isPremium ? " vip" : "");
+      card.className = "ticket-card glass";
       card.innerHTML = `
         <div class="title-row">
-          ${Icon("ticket", { size: 16, color: isPremium ? "#D4AF37" : "#7DD3FF" })}
+          ${Icon("ticket", { size: 16, color: "#f5b000" })}
           <h3>${escapeHtml(t.name)}</h3>
         </div>
         ${t.description ? `<div class="desc">${escapeHtml(t.description)}</div>` : ""}
-        <div class="price">${formatNaira(t.price)}</div>
+        <div class="price">${t.price === 0 ? "FREE" : formatNaira(t.price)}</div>
         <div class="remaining">${soldOut ? "Sold out" : t.remaining + " remaining"}</div>
         <a href="${soldOut ? "#" : `/free-ticket`}"
            class="btn btn-primary btn-block" style="margin-top:14px;${soldOut ? "opacity:0.4;pointer-events:none;" : ""}">
