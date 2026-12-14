@@ -13,7 +13,7 @@ async function seed() {
       description:
         "The celebration of Hip-Hop, Fashion, Rap, Freestyle, and Lifestyle.\n\nTalents Exclusive Show presents HIP-HOP RAVE — one night of pure hip-hop culture.",
       date: "2026-12-27",
-      time: "8:00 PM",
+      time: "7:00 PM",
       venue: "Cascade Lounge, Ace Mall Oluyole",
       address: "Aladdin Avenue, Ibadan",
       city: "Ibadan",
