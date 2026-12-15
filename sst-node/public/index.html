@@ -6,99 +6,201 @@
 <title>HIP-HOP RAVE | Tickets</title>
 <link rel="stylesheet" href="/assets/styles.css" />
 <style>
+  /* Cinematic full-bleed hero */
   .hero {
     position: relative;
-    overflow: hidden;
-    color: white;
+    min-height: 88vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     text-align: center;
-    padding: 48px 24px 72px;
-    background-color: #120e08;
-    background-image: linear-gradient(120deg, #0f0b05 0%, #1c1408 35%, #4a2c00 70%, #0f0b05 100%);
+    padding: 120px 24px 56px;
+    background-color: #0f0b05;
+    background-image: url("/assets/banner.jpg");
+    background-size: cover;
+    background-position: center 28%;
+    background-repeat: no-repeat;
+    overflow: hidden;
   }
+
+  /* Dark vignette so text is always readable */
   .hero::before {
     content: "";
     position: absolute;
-    top: -20%;
-    left: -10%;
-    width: 55%;
-    height: 160%;
-    background: linear-gradient(100deg, transparent 40%, rgba(245, 176, 0, 0.22) 48%, rgba(255, 217, 102, 0.14) 52%, transparent 62%);
-    transform: translateX(-120%) rotate(8deg);
-    animation: stage-sweep 2.4s var(--ease-out) 0.2s 1 forwards;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(15,11,5,0.35) 0%, rgba(15,11,5,0.15) 35%, rgba(15,11,5,0.82) 78%, #0f0b05 100%),
+      radial-gradient(ellipse 70% 50% at 50% 45%, transparent 30%, rgba(15,11,5,0.55) 100%);
     pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Subtle gold spotlight sweep */
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -15%;
+    width: 60%;
+    height: 150%;
+    background: linear-gradient(100deg, transparent 40%, rgba(245,176,0,0.10) 48%, rgba(255,217,102,0.06) 52%, transparent 62%);
+    transform: translateX(-120%) rotate(8deg);
+    animation: stage-sweep 2.6s var(--ease-out) 0.3s 1 forwards;
+    pointer-events: none;
+    z-index: 1;
   }
   @keyframes stage-sweep {
-    to { transform: translateX(160%) rotate(8deg); }
+    to { transform: translateX(180%) rotate(8deg); }
   }
-  .hero-content { position: relative; max-width: 720px; margin: 0 auto; }
-  .hero-banner {
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
     width: 100%;
-    max-width: 380px;
-    margin: 0 auto 20px;
-    border-radius: 18px;
-    padding: 6px;
-    animation: hero-rise 0.7s var(--ease-out) both;
-    box-shadow: 0 14px 44px -10px rgba(245, 176, 0, 0.35);
   }
-  .hero-banner img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 12px;
-  }
-  .hero h1 {
-    font-size: 42px; font-weight: 800; letter-spacing: -0.03em; margin: 8px 0; line-height: 1.05;
-    animation: hero-rise 0.7s var(--ease-out) 0.08s both;
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: #ffd966;
-    text-shadow: 0 2px 20px rgba(245, 176, 0, 0.35);
+    font-weight: 600;
+    margin-bottom: 10px;
+    animation: hero-rise 0.7s var(--ease-out) both;
   }
+
+  .hero h1 {
+    font-size: clamp(38px, 8vw, 68px);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin: 0;
+    line-height: 0.98;
+    color: #ffffff;
+    text-shadow: 0 4px 32px rgba(0,0,0,0.75), 0 0 40px rgba(245,176,0,0.25);
+    animation: hero-rise 0.7s var(--ease-out) 0.08s both;
+  }
+
   .hero-state-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 16px;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(245, 176, 0, 0.16);
-    border: 1px solid rgba(245, 176, 0, 0.45);
-    font-size: 13px;
+    background: rgba(15,11,5,0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(245,176,0,0.4);
+    font-size: 12px;
     color: #ffd966;
     font-weight: 600;
+    letter-spacing: 0.02em;
     animation: hero-rise 0.7s var(--ease-out) 0.12s both;
   }
+
   .hero-meta {
-    margin-top: 12px; color: var(--ice); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; font-size: 15px;
+    margin-top: 14px;
+    color: rgba(245,235,214,0.9);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
     animation: hero-rise 0.7s var(--ease-out) 0.16s both;
+    text-shadow: 0 1px 12px rgba(0,0,0,0.8);
   }
   .hero-meta .sep { opacity: 0.4; }
+
   @keyframes hero-rise {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .countdown { display: flex; gap: 12px; justify-content: center; margin-top: 28px; }
-  .countdown .tile { min-width: 64px; padding: 10px 12px; border-radius: 12px; text-align: center; position: relative; }
+
+  .countdown {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 26px;
+    animation: hero-rise 0.7s var(--ease-out) 0.2s both;
+  }
+  .countdown .tile {
+    min-width: 66px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(15,11,5,0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(245,176,0,0.2);
+  }
   .countdown .tile .num {
-    font-size: 25px; font-weight: 800; color: white; display: block; font-variant-numeric: tabular-nums;
-    animation: tick-pulse 1s var(--ease-out);
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+    display: block;
+    font-variant-numeric: tabular-nums;
   }
-  .countdown .tile .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ice); }
-  @keyframes tick-pulse {
-    0% { opacity: 0.3; transform: translateY(-3px); }
-    100% { opacity: 1; transform: translateY(0); }
+  .countdown .tile .label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #ffd966;
+    font-weight: 600;
   }
 
-  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
-  @media (min-width: 640px) { .info-grid { grid-template-columns: repeat(5, 1fr); } }
-  .info-block { border-radius: 12px; padding: 12px; }
-  .info-block .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(245, 176, 0, 0.85); }
-  .info-block .value { margin-top: 4px; font-weight: 500; color: white; }
+  .hero-cta {
+    margin-top: 28px;
+    animation: hero-rise 0.7s var(--ease-out) 0.24s both;
+  }
+  .hero-cta .btn-primary {
+    padding: 16px 44px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
 
-  .ticket-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
-  @media (min-width: 640px) { .ticket-grid { grid-template-columns: repeat(2, 1fr); } }
+  /* Below-hero content */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+  @media (min-width: 640px) {
+    .info-grid { grid-template-columns: repeat(5, 1fr); }
+  }
+  .info-block { border-radius: 12px; padding: 14px; }
+  .info-block .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(245,176,0,0.85);
+    font-weight: 600;
+  }
+  .info-block .value {
+    margin-top: 4px;
+    font-weight: 600;
+    color: white;
+    font-size: 14px;
+  }
+
+  .ticket-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  @media (min-width: 640px) {
+    .ticket-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   .ticket-card {
     position: relative;
     border-radius: 16px;
-    padding: 20px;
+    padding: 24px;
     overflow: hidden;
     transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
   }
@@ -109,31 +211,37 @@
     left: 50%;
     width: 140%;
     height: 100%;
-    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(245, 176, 0, 0.16), transparent 70%);
+    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(245,176,0,0.16), transparent 70%);
     transform: translateX(-50%);
     pointer-events: none;
   }
   .ticket-card:hover {
     transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 20px 44px -16px rgba(0, 0, 0, 0.65);
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.09), 0 20px 44px -16px rgba(0,0,0,0.65);
   }
   .ticket-card .title-row { display: flex; align-items: center; gap: 8px; position: relative; }
   .ticket-card h3 { font-size: 17px; font-weight: 700; color: white; }
-  .ticket-card .desc { font-size: 13px; color: rgba(245, 235, 214, 0.55); margin-top: 4px; position: relative; }
-  .ticket-card .price { font-size: 26px; font-weight: 800; color: var(--ice); margin-top: 14px; position: relative; text-shadow: 0 0 18px rgba(245, 176, 0, 0.3); }
-  .ticket-card .remaining { font-size: 12px; color: rgba(245, 235, 214, 0.45); margin-top: 2px; position: relative; }
-
-  .glass, .glass-raised {
-    background-image: linear-gradient(
-      100deg,
-      transparent calc(var(--scroll-shine, -40%) - 18%),
-      rgba(255, 255, 255, 0.09) var(--scroll-shine, -40%),
-      transparent calc(var(--scroll-shine, -40%) + 18%)
-    );
-    background-repeat: no-repeat;
+  .ticket-card .desc { font-size: 13px; color: rgba(245,235,214,0.55); margin-top: 4px; position: relative; }
+  .ticket-card .price {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ice);
+    margin-top: 14px;
+    position: relative;
+    text-shadow: 0 0 18px rgba(245,176,0,0.3);
+  }
+  .ticket-card .remaining {
+    font-size: 12px;
+    color: rgba(245,235,214,0.45);
+    margin-top: 2px;
+    position: relative;
   }
 
-  #loading, #error-state { text-align: center; padding: 60px 24px; color: rgba(245, 235, 214, 0.55); }
+  #loading, #error-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: rgba(245,235,214,0.55);
+  }
 </style>
 </head>
 <body>
@@ -159,9 +267,7 @@
   <main id="content" class="hidden">
     <section class="hero">
       <div class="hero-content">
-        <div class="hero-banner glass">
-          <img src="/assets/banner.jpg" alt="HIP-HOP RAVE — 27th December 2026" />
-        </div>
+        <div class="hero-eyebrow">Talents Exclusive Show Presents</div>
         <h1 id="event-name"></h1>
         <div id="event-state-badge" class="hero-state-badge" style="display:none;"></div>
         <div class="hero-meta">
@@ -174,15 +280,15 @@
 
         <div class="countdown" id="countdown"></div>
 
-        <div style="margin-top:28px;">
-          <a href="#tickets" class="btn btn-primary" style="padding:16px 40px;font-size:15px;">Claim Free Ticket</a>
+        <div class="hero-cta">
+          <a href="#tickets" class="btn btn-primary">Claim Free Ticket</a>
         </div>
       </div>
     </section>
 
     <section class="container section">
       <h2 style="font-size:20px;font-weight:700;color:white;">About the Show</h2>
-      <p id="event-description" class="text-muted" style="line-height:1.6;margin-top:12px;white-space:pre-line;"></p>
+      <p id="event-description" class="text-muted" style="line-height:1.65;margin-top:12px;white-space:pre-line;"></p>
       <div class="info-grid">
         <div class="info-block glass-inset"><div class="label">Date</div><div class="value" id="info-date"></div></div>
         <div class="info-block glass-inset"><div class="label">Time</div><div class="value" id="info-time"></div></div>
@@ -258,7 +364,7 @@
         <div class="price">${t.price === 0 ? "FREE" : formatNaira(t.price)}</div>
         <div class="remaining">${soldOut ? "Sold out" : t.remaining + " remaining"}</div>
         <a href="${soldOut ? "#" : `/free-ticket`}"
-           class="btn btn-primary btn-block" style="margin-top:14px;${soldOut ? "opacity:0.4;pointer-events:none;" : ""}">
+           class="btn btn-primary btn-block" style="margin-top:16px;${soldOut ? "opacity:0.4;pointer-events:none;" : ""}">
           ${soldOut ? "Sold Out" : "Claim Free Ticket"}
         </a>`;
       grid.appendChild(card);
@@ -286,7 +392,7 @@
       ]
         .map(
           ([label, value]) =>
-            `<div class="tile glass"><span class="num">${String(value).padStart(2, "0")}</span><span class="label">${label}</span></div>`
+            `<div class="tile"><span class="num">${String(value).padStart(2, "0")}</span><span class="label">${label}</span></div>`
         )
         .join("");
     }
