@@ -28,19 +28,30 @@ async function seed() {
         description: "Free admission — one ticket per person",
         price: 0,
         quantity: 300,
+        soldQuantity: 300,
+        status: "SOLD_OUT",
+      },
+      {
+        name: "Early Bird",
+        description: "Limited early bird free ticket — 20 slots only",
+        price: 0,
+        quantity: 20,
+        soldQuantity: 0,
+        status: "AVAILABLE",
       },
     ];
 
     for (const tt of ticketTypes) {
+      const { soldQuantity, status, ...rest } = tt;
       db.insert("ticketTypes", {
         eventId: event.id,
-        ...tt,
-        soldQuantity: 0,
-        status: "AVAILABLE",
+        ...rest,
+        soldQuantity,
+        status,
       });
     }
 
-    console.log(`Seeded event "${event.name}" with ${ticketTypes.length} ticket type(s).`);
+    console.log(`Seeded event "${event.name}" with ${ticketTypes.length} ticket types.`);
   }
 
   if (db.all("admins").length === 0) {
