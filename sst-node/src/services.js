@@ -587,4 +587,95 @@ function issueBulkOrder({ distributorId, ticketTypeId, quantity }) {
 function declineOrder(orderId, reason) {
   const order = db.getById("orders", orderId);
   if (!order) throw httpError(404, "Order not found");
-  if (order.status !==
+  if (order.status !== "PENDING_REVIEW") {
+    throw httpError(400, "Only orders awaiting review can be declined");
+  }
+
+  db.update("orders", order.id, {
+    status: "DECLINED",
+    reviewedAt: new Date().toISOString(),
+    declineReason: reason || null,
+  });
+
+  return db.getById("orders", order.id);
+}
+
+async function resendTicketEmail(orderId) {
+  const order = db.getById("orders", orderId);
+  if (!order) throw httpError(404, "Order not found");
+  if (order.status !== "PAID") throw httpError(400, "Order is not paid yet");
+
+  const customer = db.getById("customers", order.customerId);
+  const event = db.getById("events", order.eventId);
+  const orderItems = db.find("orderItems", (i) => i.orderId === order.id);
+  const allTickets = db.find("tickets", (t) => t.orderId === order.id);
+
+  const emailItems = orderItems.map((item) => {
+    const ticketType = db.getById("ticketTypes", item.ticketTypeId);
+    const ticketNumbers = allTickets.filter((t) => t.ticketTypeId === item.ticketTypeId).map((t) => t.ticketNumber);
+    return { ticketTypeName: ticketType.name, quantity: item.quantity, tickets: ticketNumbers };
+  });
+
+  try {
+    await sendMail({
+      to: customer.email,
+      subject: `Your ticket${allTickets.length > 1 ? "s" : ""} for ${event ? event.name : "Soundstage Live Concert"} (resent)`,
+      html: buildTicketEmailHtml({ order, customer, event, items: emailItems }),
+    });
+  } catch (err) {
+    const reason = describeError(err);
+    console.error(`Failed to resend tickets for order ${order.orderNumber}: ${reason}`);
+    db.insert("notifications", {
+      orderId: order.id,
+      type: "RESEND",
+      channel: "EMAIL",
+      status: "FAILED",
+      error: reason,
+    });
+    throw httpError(502, `Email failed: ${reason}`);
+  }
+
+  db.insert("notifications", {
+    orderId: order.id,
+    type: "RESEND",
+    channel: "EMAIL",
+    status: "SENT",
+  });
+
+  return { ok: true };
+}
+
+function getOrderStatus(orderId) {
+  const order = db.getById("orders", orderId);
+  if (!order) throw httpError(404, "Order not found");
+  return order;
+}
+
+function getTicketByNumber(ticketNumber) {
+  const ticket = db.findOne("tickets", (t) => t.ticketNumber === ticketNumber);
+  if (!ticket) return null;
+  const order = db.getById("orders", ticket.orderId);
+  const ticketType = db.getById("ticketTypes", ticket.ticketTypeId);
+  const event = db.getById("events", ticketType.eventId);
+  const customer = db.getById("customers", order.customerId);
+  return { ticket, order, ticketType, event, customer };
+}
+
+function httpError(status, message) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
+
+module.exports = {
+  createOrder,
+  submitReceipt,
+  approveOrder,
+  declineOrder,
+  issueBulkOrder,
+  resendTicketEmail,
+  getOrderStatus,
+  getTicketByNumber,
+  claimFreeTicket,
+  httpError,
+};
