@@ -23,23 +23,31 @@ async function seed() {
     });
 
     const ticketTypes = [
-      {
-        name: "Free Entry",
-        description: "Free admission — one ticket per person",
-        price: 0,
-        quantity: 300,
-        soldQuantity: 300,
-        status: "SOLD_OUT",
-      },
-      {
-        name: "Early Bird",
-        description: "Limited early bird free ticket — 20 slots only",
-        price: 0,
-        quantity: 20,
-        soldQuantity: 0,
-        status: "AVAILABLE",
-      },
-    ];
+  {
+    name: "Free Entry",
+    description: "Free admission — one ticket per person",
+    price: 0,
+    quantity: 300,
+    soldQuantity: 300,
+    status: "SOLD_OUT",
+  },
+  {
+    name: "Early Bird",
+    description: "Limited early bird free ticket — 20 slots only",
+    price: 0,
+    quantity: 20,
+    soldQuantity: 20,
+    status: "SOLD_OUT",
+  },
+  {
+    name: "GENERAL ADMISSION",
+    description: "General admission free ticket — 15 slots only",
+    price: 0,
+    quantity: 15,
+    soldQuantity: 0,
+    status: "AVAILABLE",
+  },
+];
 
     for (const tt of ticketTypes) {
       const { soldQuantity, status, ...rest } = tt;
