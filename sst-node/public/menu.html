@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Cascade Lounge Menu — HIP-HOP RAVE</title>
+<link rel="stylesheet" href="/assets/styles.css" />
+<style>
+  body { background-image: radial-gradient(ellipse 800px 600px at 20% 10%, rgba(245,176,0,0.14), transparent 60%), radial-gradient(ellipse 700px 500px at 85% 90%, rgba(212,114,0,0.12), transparent 60%); }
+  .menu-wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 120px; }
+  .menu-header { text-align: center; margin-bottom: 20px; }
+  .menu-eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #ffd966; font-weight: 600; }
+  .menu-header h1 { color: #fff; font-size: clamp(24px, 6vw, 34px); font-weight: 900; margin-top: 4px; }
+  .menu-sub { color: rgba(245,235,214,0.65); font-size: 13px; margin-top: 6px; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(245,235,214,0.7); margin-bottom: 14px; }
+  .back-link:hover { color: #ffd966; }
+  .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 14px; scrollbar-width: none; }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex-shrink: 0; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(245,176,0,0.2); color: rgba(245,235,214,0.8);
+    cursor: pointer; white-space: nowrap;
+  }
+  .cat-tab.active { background: #f5b000; color: #120e08; border-color: #f5b000; }
+  .cat-section { margin-bottom: 24px; }
+  .cat-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #ffd966; font-weight: 700; margin-bottom: 10px; padding-left: 4px; }
+  .menu-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(245,176,0,0.12);
+  }
+  .menu-item .name { font-weight: 600; color: #fff; font-size: 14px; }
+  .menu-item .price { font-weight: 700; color: #ffd966; font-size: 13px; margin-top: 2px; }
+  .qty-controls { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(245,176,0,0.35);
+    background: rgba(245,176,0,0.1); color: #ffd966; font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:active { transform: scale(0.95); }
+  .qty-num { min-width: 20px; text-align: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .cart-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(15,11,5,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(245,176,0,0.25);
+  }
+  .cart-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .cart-summary { flex: 1; font-size: 12px; color: rgba(245,235,214,0.75); }
+  .cart-summary strong { display: block; font-size: 16px; color: #fff; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+  .modal-card {
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+    background: #161007; border-radius: 20px 20px 0 0; padding: 24px 20px;
+    border: 1px solid rgba(245,176,0,0.25);
+  }
+  @media (min-width: 640px) { .modal-card { border-radius: 20px; } }
+  .modal-card h2 { color: #ffd966; font-size: 18px; margin-bottom: 14px; }
+  .field-label { display: block; font-size: 12px; color: rgba(245,235,214,0.7); margin-bottom: 5px; font-weight: 600; }
+  .glass-input {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(245,176,0,0.22);
+    background: rgba(255,255,255,0.05); color: #fff; font-size: 15px; margin-bottom: 14px;
+  }
+  .glass-input:focus { outline: none; border-color: #f5b000; }
+  .bank-box {
+    background: rgba(245,176,0,0.08); border: 1px solid rgba(245,176,0,0.25);
+    border-radius: 12px; padding: 14px; margin: 14px 0; font-size: 13px; color: rgba(245,235,214,0.85);
+  }
+  .bank-box strong { color: #fff; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="menu-wrap">
+    <a href="/" class="back-link">← Back to HIP-HOP RAVE</a>
+
+    <div class="menu-header">
+      <div class="menu-eyebrow">Cascade Lounge · Ace Mall Oluyole</div>
+      <h1>ROOFTOP MENU</h1>
+      <div class="menu-sub">HIP-HOP RAVE · Drinks &amp; Lounge Specials</div>
+    </div>
+
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div id="menu-list"></div>
+  </main>
+
+  <!-- Bottom Cart Bar -->
+  <div class="cart-bar" id="cart-bar" style="display:none;">
+    <div class="cart-inner">
+      <div class="cart-summary">
+        <span id="cart-count">0 items</span>
+        <strong id="cart-total">₦0</strong>
+      </div>
+      <button class="btn btn-primary" id="open-checkout-btn" style="padding:12px 22px;">Order Now</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop hidden" id="checkout-modal">
+    <div class="modal-card">
+      <h2>Complete Your Order</h2>
+      <form id="order-form">
+        <label class="field-label">Table Number / Spot *</label>
+        <input required id="tableNumber" class="glass-input" placeholder="e.g. Table 4, VIP Section B" />
+
+        <label class="field-label">Your Name *</label>
+        <input required id="customerName" class="glass-input" placeholder="Enter your name" />
+
+        <label class="field-label">Phone Number (optional)</label>
+        <input id="phone" class="glass-input" placeholder="080..." />
+
+        <div class="bank-box">
+          <div style="margin-bottom:6px;"><strong>Payment Info (Transfer at Lounge):</strong></div>
+          <div>Moniepoint Account 1: <strong>8236102780</strong></div>
+          <div>Moniepoint Account 2: <strong>5402544254</strong></div>
+          <div>Account Name: <strong>Cascade Lounge Oluyole</strong></div>
+          <div style="margin-top:8px;font-size:12px;opacity:0.8;">
+            Include your name or order reference in the transfer narration, then show payment confirmation to your waiter or at the counter.
+          </div>
+        </div>
+
+        <p id="order-error" class="hidden" style="color:#f87171;font-size:13px;margin-bottom:10px;"></p>
+
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn btn-secondary" id="close-modal-btn" style="flex:1;">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-order-btn" style="flex:1;">Submit Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-backdrop hidden" id="success-modal">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">🍹</div>
+      <h2 style="color:#ffd966;">Order Sent to Lounge!</h2>
+      <p style="color:rgba(245,235,214,0.8);font-size:14px;margin-top:8px;">
+        Order #<span id="success-order-number" style="color:#fff;font-weight:700;"></span>
+      </p>
+      <p style="color:rgba(245,235,214,0.7);font-size:13px;margin-top:6px;">
+        Total: <strong id="success-total" style="color:#ffd966;"></strong>
+      </p>
+      <div class="bank-box" style="text-align:left;margin-top:14px;">
+        <div style="margin-bottom:6px;"><strong>Pay via Transfer &amp; show waiter:</strong></div>
+        <div>Moniepoint Account 1: <strong>8236102780</strong></div>
+        <div>Moniepoint Account 2: <strong>5402544254</strong></div>
+        <div>Account Name: <strong>Cascade Lounge Oluyole</strong></div>
+      </div>
+      <p style="color:rgba(245,235,214,0.65);font-size:13px;margin-top:10px;">
+        Please call your waiter to confirm this order. Your order has been received at the counter.
+      </p>
+      <a href="/menu" class="btn btn-primary btn-block" style="margin-top:16px;">Order More</a>
+    </div>
+  </div>
+
+<script src="/assets/api.js"></script>
+<script>
+  let menuData = {};
+  let cart = {}; // menuItemId -> { id, name, price, quantity }
+
+  async function init() {
+    try {
+      const data = await api("/api/lounge/menu");
+      menuData = data.menu || {};
+      renderTabs();
+      renderMenu();
+    } catch (err) {
+      document.getElementById("menu-list").innerHTML =
+        `<p style="color:#f87171;text-align:center;">Failed to load menu. Please refresh.</p>`;
+    }
+  }
+
+  function renderTabs() {
+    const categories = Object.keys(menuData);
+    document.getElementById("cat-tabs").innerHTML = categories
+      .map((cat, i) => `<button class="cat-tab ${i === 0 ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
+      .join("");
+    document.querySelectorAll(".cat-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`cat-${btn.dataset.cat}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  function renderMenu() {
+    const container = document.getElementById("menu-list");
+    container.innerHTML = Object.entries(menuData)
+      .map(
+        ([category, items]) => `
+        <div class="cat-section" id="cat-${escapeHtml(category)}">
+          <div class="cat-title">${escapeHtml(category)}</div>
+          ${items
+            .map(
+              (item) => `
+            <div class="menu-item">
+              <div>
+                <div class="name">${escapeHtml(item.name)}</div>
+                <div class="price">${formatNaira(item.price)}</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" data-action="minus" data-id="${item.id}">−</button>
+                <span class="qty-num" id="qty-${item.id}">${cart[item.id]?.quantity || 0}</span>
+                <button type="button" class="qty-btn" data-action="plus" data-id="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price}">+</button>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>`
+      )
+      .join("");
+
+    container.querySelectorAll(".qty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === "plus") {
+          if (!cart[id]) {
+            cart[id] = { id, name: btn.dataset.name, price: Number(btn.dataset.price), quantity: 1 };
+          } else {
+            cart[id].quantity += 1;
+          }
+        } else if (action === "minus") {
+          if (cart[id]) {
+            cart[id].quantity -= 1;
+            if (cart[id].quantity <= 0) delete cart[id];
+          }
+        }
+        document.getElementById(`qty-${id}`).textContent = cart[id]?.quantity || 0;
+        updateCartBar();
+      });
+    });
+  }
+
+  function updateCartBar() {
+    const entries = Object.values(cart);
+    const count = entries.reduce((s, i) => s + i.quantity, 0);
+    const total = entries.reduce((s, i) => s + i.price * i.quantity, 0);
+    const bar = document.getElementById("cart-bar");
+    if (count === 0) {
+      bar.style.display = "none";
+    } else {
+      bar.style.display = "block";
+      document.getElementById("cart-count").textContent = `${count} item${count > 1 ? "s" : ""}`;
+      document.getElementById("cart-total").textContent = formatNaira(total);
+    }
+  }
+
+  document.getElementById("open-checkout-btn").addEventListener("click", () => {
+    document.getElementById("checkout-modal").classList.remove("hidden");
+  });
+
+  document.getElementById("close-modal-btn").addEventListener("click", () => {
+    document.getElementById("checkout-modal").classList.add("hidden");
+  });
+
+  document.getElementById("order-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("order-error");
+    const submitBtn = document.getElementById("submit-order-btn");
+    errEl.classList.add("hidden");
+
+    const entries = Object.values(cart);
+    if (entries.length === 0) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    try {
+      const payload = {
+        tableNumber: document.getElementById("tableNumber").value.trim(),
+        customerName: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("phone").value.trim() || undefined,
+        items: entries.map((i) => ({ menuItemId: i.id, quantity: i.quantity })),
+      };
+      const res = await api("/api/lounge/order", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      document.getElementById("checkout-modal").classList.add("hidden");
+      document.getElementById("success-modal").classList.remove("hidden");
+      document.getElementById("success-order-number").textContent = res.order.orderNumber;
+      document.getElementById("success-total").textContent = formatNaira(res.order.total);
+      cart = {};
+      updateCartBar();
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Order";
+      errEl.textContent = err.message || "Failed to send order.";
+      errEl.classList.remove("hidden");
+    }
+  });
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  init();
+</script>
+</body>
+</html>
