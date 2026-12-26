@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lounge Orders | Admin</title>
+<link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<script src="/assets/icons.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/shell.js"></script>
+<script>
+  let refreshTimer = null;
+
+  (async function () {
+    const ok = await requireAdminSession();
+    if (!ok) return;
+
+    renderAdminShell("/lounge-orders.html", `
+      <h1>Lounge Orders</h1>
+      <p class="sub">Live orders from Cascade Lounge menu. Auto-refreshes every 10 seconds.</p>
+      <div class="stat-grid" id="lounge-stats"></div>
+      <div class="admin-section-title">Incoming Orders</div>
+      <div id="orders-container"></div>
+    `);
+
+    await loadOrders();
+    refreshTimer = setInterval(loadOrders, 10000);
+  })();
+
+  async function loadOrders() {
+    try {
+      const data = await api("/api/admin/lounge-orders");
+      const orders = data.orders || [];
+
+      const totalOrders = orders.length;
+      const pending = orders.filter((o) => o.status === "PENDING").length;
+      const paid = orders.filter((o) => o.status === "PAID");
+      const paidRevenue = paid.reduce((s, o) => s + o.total, 0);
+      const totalRevenueAll = orders.filter((o) => o.status !== "CANCELLED").reduce((s, o) => s + o.total, 0);
+
+      document.getElementById("lounge-stats").innerHTML = [
+        ["Total Orders", totalOrders],
+        ["Pending", pending],
+        ["Paid Orders", paid.length],
+        ["Paid Revenue", formatNaira(paidRevenue)],
+        ["All Orders Value", formatNaira(totalRevenueAll)],
+      ].map(([label, value]) => `<div class="stat-card glass"><div class="label">${label}</div><div class="value">${value}</div></div>`).join("");
+
+      if (orders.length === 0) {
+        document.getElementById("orders-container").innerHTML =
+          `<div class="glass" style="border-radius:16px;padding:32px;text-align:center;color:rgba(245,235,214,0.55);">No lounge orders yet.</div>`;
+        return;
+      }
+
+      document.getElementById("orders-container").innerHTML = orders
+        .map((o) => {
+          const itemsHtml = (o.items || [])
+            .map((i) => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><span>${i.quantity}x ${escapeHtml(i.name)}</span><span style="color:#ffd966;">${formatNaira(i.lineTotal)}</span></div>`)
+            .join("");
+          return `
+          <div class="glass" style="border-radius:16px;padding:18px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <div style="font-weight:700;color:#fff;font-size:15px;">#${escapeHtml(o.orderNumber)}</div>
+                <div style="font-size:12px;color:rgba(245,235,214,0.6);">${new Date(o.createdAt).toLocaleString()}</div>
+              </div>
+              <div>${statusPill(o.status)}</div>
+            </div>
+            <div style="font-size:13px;color:rgba(245,235,214,0.85);margin-bottom:8px;">
+              <strong>Table/Spot:</strong> ${escapeHtml(o.tableNumber)} · <strong>Name:</strong> ${escapeHtml(o.customerName)}
+              ${o.phone ? " · <strong>Phone:</strong> " + escapeHtml(o.phone) : ""}
+            </div>
+            <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+              ${itemsHtml}
+              <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(245,176,0,0.2);margin-top:8px;padding-top:8px;font-weight:700;color:#fff;">
+                <span>Total</span><span style="color:#ffd966;">${formatNaira(o.total)}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${statusButton(o, "PREPARING", "Mark Preparing")}
+              ${statusButton(o, "SERVED", "Mark Served")}
+              ${statusButton(o, "PAID", "Mark Paid")}
+              ${statusButton(o, "CANCELLED", "Cancel")}
+            </div>
+          </div>`;
+        })
+        .join("");
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function statusButton(o, status, label) {
+    if (o.status === status) return "";
+    return `<button class="btn btn-secondary btn-sm" onclick="updateStatus('${o.id}', '${status}')">${label}</button>`;
+  }
+
+  window.updateStatus = async function (orderId, status) {
+    try {
+      await api(`/api/admin/lounge-orders/${encodeURIComponent(orderId)}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      await loadOrders();
+    } catch (err) {
+      alert(err.message || "Failed to update status");
+    }
+  };
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str ?? "";
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
