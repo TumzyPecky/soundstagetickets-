@@ -12,17 +12,17 @@ function generateTicketNumber() {
   return `TKT-${randomToken(6).toUpperCase()}`;
 }
 
+function generateLoungeOrderNumber() {
+  const stamp = Date.now().toString(36).toUpperCase();
+  const rand = randomToken(2).toUpperCase();
+  return `LNG-${stamp}-${rand}`;
+}
+
 // ---- Free-ticket claim (HIP-HOP RAVE) ----
 const FREE_TICKET_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GMAIL_PATTERN = /^[^\s@]+@gmail\.com$/i;
 const ONE_FREE_TICKET_PER_EMAIL = true;
 
-/**
- * Instantly issues a free ticket. No payment, no receipt, no admin
- * approval: creates a PAID order, issues the ticket, emails it, all in
- * one call (email send is async and fire-and-forget). Gmail-only, one
- * claim per email address.
- */
 function claimFreeTicket({ fullName, email }) {
   if (typeof fullName !== "string" || fullName.trim().length < 2 || fullName.length > MAX_NAME_LENGTH) {
     throw httpError(400, "Please enter a valid name");
@@ -661,6 +661,71 @@ function getTicketByNumber(ticketNumber) {
   return { ticket, order, ticketType, event, customer };
 }
 
+// ---------- Cascade Lounge Menu & Orders ----------
+const LOUNGE_EMAIL_OR_PHONE_CHECK = true;
+
+function getLoungeMenu() {
+  const items = db.all("menuItems").filter((m) => m.available !== false);
+  const grouped = {};
+  for (const item of items) {
+    if (!grouped[item.category]) grouped[item.category] = [];
+    grouped[item.category].push({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+    });
+  }
+  return grouped;
+}
+
+function createLoungeOrder({ tableNumber, customerName, phone, items }) {
+  if (typeof tableNumber !== "string" || tableNumber.trim().length < 1 || tableNumber.length > 60) {
+    throw httpError(400, "Please enter your table number or spot");
+  }
+  if (typeof customerName !== "string" || customerName.trim().length < 2 || customerName.length > MAX_NAME_LENGTH) {
+    throw httpError(400, "Please enter your name");
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    throw httpError(400, "Please select at least one item");
+  }
+
+  const normalizedItems = [];
+  let total = 0;
+
+  for (const reqItem of items) {
+    const menuItem = db.getById("menuItems", reqItem.menuItemId || reqItem.id);
+    if (!menuItem || menuItem.available === false) {
+      throw httpError(400, "One of the selected items is unavailable");
+    }
+    const qty = Number(reqItem.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+      throw httpError(400, "Invalid item quantity");
+    }
+    const lineTotal = menuItem.price * qty;
+    total += lineTotal;
+    normalizedItems.push({
+      menuItemId: menuItem.id,
+      name: menuItem.name,
+      category: menuItem.category,
+      unitPrice: menuItem.price,
+      quantity: qty,
+      lineTotal,
+    });
+  }
+
+  const order = db.insert("loungeOrders", {
+    orderNumber: generateLoungeOrderNumber(),
+    tableNumber: tableNumber.trim(),
+    customerName: customerName.trim(),
+    phone: phone && typeof phone === "string" ? phone.trim() : null,
+    items: normalizedItems,
+    total,
+    status: "PENDING", // PENDING -> PREPARING -> SERVED -> PAID / CANCELLED
+  });
+
+  return order;
+}
+
 function httpError(status, message) {
   const err = new Error(message);
   err.status = status;
@@ -677,5 +742,7 @@ module.exports = {
   getOrderStatus,
   getTicketByNumber,
   claimFreeTicket,
+  getLoungeMenu,
+  createLoungeOrder,
   httpError,
 };
