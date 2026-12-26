@@ -43,6 +43,8 @@ const COLLECTIONS = [
   "referrals",
   "notifications",
   "forwards",
+  "menuItems",
+  "loungeOrders",
 ];
 
 const SEQUENCES_COLLECTION = "_sequences";
@@ -61,6 +63,8 @@ const DEFAULT_DATA = {
   referrals: [],
   notifications: [],
   forwards: [],
+  menuItems: [],
+  loungeOrders: [],
   _sequences: {},
 };
 
@@ -259,12 +263,6 @@ const db = {
   },
 };
 
-// Kick off connection + hydration. The rest of the app can require() this
-// module immediately; db.isReady() will flip to true once hydration is
-// done. Route handlers should be fine without waiting because the app
-// doesn't accept traffic until server.js binds the port, which happens
-// after Mongo is reachable in practice. For safety, seed.js can await
-// db.flushSync() before exiting.
 connectAndHydrate();
 
 module.exports = db;
