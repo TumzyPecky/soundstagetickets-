@@ -1,6 +1,7 @@
 const ADMIN_NAV = [
   { href: "/index.html", label: "Dashboard", icon: "dashboard" },
   { href: "/orders.html", label: "Orders", icon: "orders" },
+  { href: "/lounge-orders.html", label: "Lounge Orders", icon: "ticket" },
   { href: "/customers.html", label: "Customers", icon: "customers" },
   { href: "/tickets.html", label: "Ticket Types", icon: "ticket" },
   { href: "/distributors.html", label: "Distributors", icon: "distributors" },
@@ -22,7 +23,7 @@ function renderAdminShell(activeHref, contentHtml) {
     <div class="admin-shell">
       <aside class="admin-sidebar glass">
         <div class="admin-brand">
-          <img src="/assets/logo.jpg" alt="Sound Stage Live Concert" />
+          <img src="/assets/logo.jpg" alt="HIP-HOP RAVE" />
           <span>Admin</span>
         </div>
         <nav class="admin-nav">${nav}</nav>
@@ -77,11 +78,18 @@ function statusPill(status) {
   const map = {
     PAID: "green", SUCCESS: "green", SENT: "green", DELIVERED: "green",
     AVAILABLE: "green", ACTIVE: "green", APPROVED: "green", VALID: "green",
+    SERVED: "green",
     PENDING: "amber", PENDING_REVIEW: "amber", AWAITING_RECEIPT: "amber",
+    PREPARING: "amber",
     FAILED: "red", SOLD_OUT: "red", SUSPENDED: "red", DECLINED: "red",
     CANCELLED: "gray", REFUNDED: "gray", DISABLED: "gray",
   };
   const cls = map[status] || "gray";
-  const label = status === "PENDING_REVIEW" ? "PENDING REVIEW" : status === "AWAITING_RECEIPT" ? "AWAITING RECEIPT" : status;
+  const label =
+    status === "PENDING_REVIEW"
+      ? "PENDING REVIEW"
+      : status === "AWAITING_RECEIPT"
+      ? "AWAITING RECEIPT"
+      : status;
   return `<span class="pill pill-${cls}">${label}</span>`;
 }
