@@ -37,7 +37,7 @@ function requireDistributor(req) {
 async function handlePublicApi(req, url, res) {
   const { pathname } = url;
 
-  // GET /api/event - the single published event plus its ticket types
+  // GET /api/event
   if (pathname === "/api/event" && req.method === "GET") {
     const event = db.findOne("events", (e) => e.status === "PUBLISHED");
     if (!event) return sendJson(res, 404, { error: "No published event" });
@@ -48,15 +48,13 @@ async function handlePublicApi(req, url, res) {
     return sendJson(res, 200, { event, ticketTypes });
   }
 
-  // GET /api/tickets - flat list of purchasable ticket types (used by checkout page)
+  // GET /api/tickets
   if (pathname === "/api/tickets" && req.method === "GET") {
     const ticketTypes = db.all("ticketTypes").map(serializeTicketType);
     return sendJson(res, 200, { ticketTypes });
   }
 
-  // GET /api/payment-info - the bank details buyers transfer to, shown
-  // on the checkout page. Sourced from env vars so an admin can change
-  // them via Render's dashboard without a code change.
+  // GET /api/payment-info
   if (pathname === "/api/payment-info" && req.method === "GET") {
     return sendJson(res, 200, {
       bankName: process.env.BANK_NAME || "",
@@ -65,9 +63,7 @@ async function handlePublicApi(req, url, res) {
     });
   }
 
-  // POST /api/public/free-ticket - instant free ticket (HIP-HOP RAVE).
-  // Gmail-only, one per email, no payment, no admin approval. Creates a
-  // PAID order + ticket and emails it immediately.
+  // POST /api/public/free-ticket
   if (pathname === "/api/public/free-ticket" && req.method === "POST") {
     try {
       const body = await readJsonBody(req);
@@ -78,7 +74,34 @@ async function handlePublicApi(req, url, res) {
     }
   }
 
-  // POST /api/orders - create a pending order
+  // ---------- Cascade Lounge Menu API ----------
+  if (pathname === "/api/lounge/menu" && req.method === "GET") {
+    const menu = services.getLoungeMenu();
+    return sendJson(res, 200, { menu });
+  }
+
+  if (pathname === "/api/lounge/order" && req.method === "POST") {
+    try {
+      const body = await readJsonBody(req);
+      const order = services.createLoungeOrder(body);
+      return sendJson(res, 201, {
+        order: {
+          id: order.id,
+          orderNumber: order.orderNumber,
+          tableNumber: order.tableNumber,
+          customerName: order.customerName,
+          items: order.items,
+          total: order.total,
+          status: order.status,
+          createdAt: order.createdAt,
+        },
+      });
+    } catch (err) {
+      return sendJson(res, err.status || 500, { error: err.message });
+    }
+  }
+
+  // POST /api/orders
   if (pathname === "/api/orders" && req.method === "POST") {
     try {
       const body = await readJsonBody(req);
@@ -89,7 +112,7 @@ async function handlePublicApi(req, url, res) {
     }
   }
 
-  // POST /api/orders/:id/receipt - upload a payment receipt screenshot
+  // POST /api/orders/:id/receipt
   const receiptMatch = pathname.match(/^\/api\/orders\/([^/]+)\/receipt$/);
   if (receiptMatch && req.method === "POST") {
     try {
@@ -139,8 +162,6 @@ async function handlePublicApi(req, url, res) {
   }
 
   // ---------- Distributor portal API ----------
-
-  // POST /api/distributor/login
   if (pathname === "/api/distributor/login" && req.method === "POST") {
     const body = await readJsonBody(req);
     const distributor = distributorService.verifyDistributorLogin(body.username, body.password);
@@ -159,14 +180,12 @@ async function handlePublicApi(req, url, res) {
     });
   }
 
-  // POST /api/distributor/logout
   if (pathname === "/api/distributor/logout" && req.method === "POST") {
     const token = getBearerToken(req);
     destroySession(token);
     return sendJson(res, 200, { ok: true });
   }
 
-  // GET /api/distributor/me
   if (pathname === "/api/distributor/me" && req.method === "GET") {
     try {
       const d = requireDistributor(req);
@@ -185,7 +204,6 @@ async function handlePublicApi(req, url, res) {
     }
   }
 
-  // GET /api/distributor/stats
   if (pathname === "/api/distributor/stats" && req.method === "GET") {
     try {
       const d = requireDistributor(req);
@@ -196,7 +214,6 @@ async function handlePublicApi(req, url, res) {
     }
   }
 
-  // POST /api/distributor/change-password
   if (pathname === "/api/distributor/change-password" && req.method === "POST") {
     try {
       const d = requireDistributor(req);
@@ -214,7 +231,7 @@ async function handlePublicApi(req, url, res) {
     }
   }
 
-  return null; // not a public API route
+  return null;
 }
 
 module.exports = { handlePublicApi };
