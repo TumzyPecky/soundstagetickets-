@@ -41,22 +41,12 @@ async function handleAdminApi(req, url, res) {
       "admins",
       (a) => a.username === body.username || a.email === body.username
     );
-    // Always run the (expensive) password hash comparison, even when no
-    // matching account exists, using a dummy hash of the same shape.
-    // Otherwise a request for a nonexistent username returns measurably
-    // faster than one for a real username with a wrong password - a
-    // timing side-channel an attacker could use to enumerate valid
-    // usernames before attempting to guess passwords for a known-real one.
     const DUMMY_HASH = "0".repeat(32) + ":" + "0".repeat(128);
     const passwordOk = verifyPassword(body.password || "", admin ? admin.passwordHash : DUMMY_HASH);
     if (!admin || !passwordOk) {
       return sendJson(res, 401, { error: "Invalid username or password" });
     }
     const token = createSession(admin.id);
-    // Returned in the body (not a cookie) so a separately-hosted admin
-    // frontend on a different origin/domain can store and send it itself
-    // via an Authorization header - cross-site cookies would require
-    // SameSite=None and break on plain http:// during local development.
     return sendJson(res, 200, {
       token,
       admin: { id: admin.id, name: admin.name, username: admin.username },
@@ -78,7 +68,6 @@ async function handleAdminApi(req, url, res) {
     }
   }
 
-  // Everything past this point requires a valid session.
   let admin;
   try {
     admin = requireAdmin(req);
@@ -94,6 +83,7 @@ async function handleAdminApi(req, url, res) {
     const customers = db.all("customers");
     const distributors = db.all("distributors");
     const commissions = db.all("commissions");
+    const loungeOrders = db.all("loungeOrders");
 
     const ticketsSold = ticketTypes.reduce((s, t) => s + t.soldQuantity, 0);
     const ticketsRemaining = ticketTypes.reduce((s, t) => s + Math.max(t.quantity - t.soldQuantity, 0), 0);
@@ -110,6 +100,8 @@ async function handleAdminApi(req, url, res) {
       distributorCount: distributors.length,
       distributorSales: distributorOrders.reduce((s, o) => s + o.total, 0),
       totalCommissions: commissions.reduce((s, c) => s + c.amount, 0),
+      loungeOrderCount: loungeOrders.length,
+      loungeRevenue: loungeOrders.filter((o) => o.status === "PAID").reduce((s, o) => s + o.total, 0),
       ticketTypes,
       recentOrders: orders
         .slice()
@@ -117,6 +109,28 @@ async function handleAdminApi(req, url, res) {
         .slice(0, 10)
         .map(enrichOrder),
     });
+  }
+
+  // ---------- Lounge Orders ----------
+  if (pathname === "/api/admin/lounge-orders" && req.method === "GET") {
+    const orders = db
+      .all("loungeOrders")
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return sendJson(res, 200, { orders });
+  }
+
+  const loungeOrderMatch = pathname.match(/^\/api\/admin\/lounge-orders\/([^/]+)\/status$/);
+  if (loungeOrderMatch && req.method === "PATCH") {
+    const order = db.getById("loungeOrders", loungeOrderMatch[1]);
+    if (!order) return sendJson(res, 404, { error: "Lounge order not found" });
+    const body = await readJsonBody(req);
+    const allowed = ["PENDING", "PREPARING", "SERVED", "PAID", "CANCELLED"];
+    if (!allowed.includes(body.status)) {
+      return sendJson(res, 400, { error: "Invalid status" });
+    }
+    const updated = db.update("loungeOrders", order.id, { status: body.status });
+    return sendJson(res, 200, { order: updated });
   }
 
   // ---------- Orders ----------
@@ -153,9 +167,6 @@ async function handleAdminApi(req, url, res) {
     return sendJson(res, 200, { order: enrichOrder(updated) });
   }
 
-  // POST /api/admin/orders/:id/approve - confirm the receipt is valid.
-  // Issues tickets, records commission, and emails the tickets - see
-  // services.approveOrder for the full flow.
   const approveMatch = pathname.match(/^\/api\/admin\/orders\/([^/]+)\/approve$/);
   if (approveMatch && req.method === "POST") {
     try {
@@ -166,8 +177,6 @@ async function handleAdminApi(req, url, res) {
     }
   }
 
-  // POST /api/admin/orders/:id/decline - reject the receipt (payment not
-  // received, wrong amount, unreadable screenshot, etc).
   const declineMatch = pathname.match(/^\/api\/admin\/orders\/([^/]+)\/decline$/);
   if (declineMatch && req.method === "POST") {
     try {
@@ -296,11 +305,6 @@ async function handleAdminApi(req, url, res) {
     return sendJson(res, 200, { distributor: updated });
   }
 
-  // POST /api/admin/distributors/:id/bulk-issue - record a bulk ticket
-  // purchase a distributor paid for outside the normal checkout (e.g.
-  // handed the admin cash/transfer for 5 tickets to resell themselves).
-  // Issues real tickets immediately - no receipt upload or review step,
-  // since the admin is recording a transaction that already happened.
   const bulkIssueMatch = pathname.match(/^\/api\/admin\/distributors\/([^/]+)\/bulk-issue$/);
   if (bulkIssueMatch && req.method === "POST") {
     try {
@@ -355,9 +359,7 @@ async function handleAdminApi(req, url, res) {
     return sendJson(res, 200, { ok: true });
   }
 
-    // ---------- Distributor portal logins ----------
-  // POST /api/admin/distributors/:id/set-login - create or reset a
-  // distributor's login credentials for the distributor portal.
+  // ---------- Distributor portal logins ----------
   const setLoginMatch = pathname.match(/^\/api\/admin\/distributors\/([^/]+)\/set-login$/);
   if (setLoginMatch && req.method === "POST") {
     try {
@@ -380,8 +382,7 @@ async function handleAdminApi(req, url, res) {
     }
   }
 
-  // ---------- Notifications feed (for the admin bell) ----------
-  // GET /api/admin/notifications - recent forward events, newest first.
+  // ---------- Notifications feed ----------
   if (pathname === "/api/admin/notifications" && req.method === "GET") {
     const forwards = db
       .all("forwards")
@@ -401,7 +402,7 @@ async function handleAdminApi(req, url, res) {
     return sendJson(res, 200, { notifications: forwards });
   }
 
-  return null; // not an admin API route
+  return null;
 }
 
 module.exports = { handleAdminApi };
