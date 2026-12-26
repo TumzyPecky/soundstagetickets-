@@ -14,11 +14,6 @@ const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
-// Comma-separated list of allowed origins for CORS, e.g.:
-//   https://admin.soundstagetickets.com.ng,https://sst-distributor.onrender.com
-// Unset = "*" (any origin), which is fine for local dev but should be
-// locked down in production. Each browser request's Origin header is
-// checked against this list; only matching origins get the CORS header.
 const ADMIN_ORIGIN_RAW = process.env.ADMIN_ORIGIN || "*";
 const ALLOWED_ORIGINS =
   ADMIN_ORIGIN_RAW === "*"
@@ -39,9 +34,6 @@ function applyCors(req, res) {
     if (origin && ALLOWED_ORIGINS.includes(origin)) {
       allowOrigin = origin;
     } else {
-      // Not an allowed origin: send a non-matching value so browsers
-      // block the response. Backend still responds, but the browser
-      // hides it from the calling page.
       allowOrigin = ALLOWED_ORIGINS[0] || "";
     }
   }
@@ -75,6 +67,8 @@ function serveStatic(req, res, pathname) {
     filePath = path.join(PUBLIC_DIR, "payment-status.html");
   } else if (pathname.startsWith("/free-ticket")) {
     filePath = path.join(PUBLIC_DIR, "free-ticket.html");
+  } else if (pathname.startsWith("/menu")) {
+    filePath = path.join(PUBLIC_DIR, "menu.html");
   } else if (pathname.startsWith("/ticket/")) {
     filePath = path.join(PUBLIC_DIR, "ticket.html");
   } else {
@@ -106,9 +100,6 @@ const server = http.createServer(async (req, res) => {
   try {
     applySecurityHeaders(req, res);
 
-    // Apply CORS broadly — health check included, since both the admin
-    // panel's setup screen and the distributor portal's setup screen
-    // call /healthz cross-origin to verify a URL before saving it.
     if (parsed.pathname === "/healthz" || parsed.pathname.startsWith("/api/")) {
       applyCors(req, res);
       if (req.method === "OPTIONS") {
@@ -125,9 +116,6 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { status: "ok" });
     }
 
-    // GET /go/:code - a distributor's referral landing page button hits
-    // this route. Records a click (deduped by IP), then redirects to
-    // the real ticket site. Set REAL_SITE_URL in the environment.
     const goMatch = parsed.pathname.match(/^\/go\/([^/]+)$/);
     if (goMatch && req.method === "GET") {
       const code = decodeURIComponent(goMatch[1]);
